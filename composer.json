@@ -1,0 +1,41 @@
+{
+    "name": "nhanaz-plugins/copper-vanilla-mods",
+    "description": "Copper tools and armor for Axolotl-PM",
+    "type": "project",
+    "require": {
+        "php": "^8.4"
+    },
+    "require-dev": {
+        "axolotl-pm/pocketmine-mp": "5.51.3",
+        "axolotlbucketlabs/customies": "dev-main",
+        "phpstan/phpstan": "^2.3.7"
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/axolotl-pm/PocketMine-MP",
+            "no-api": true
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/AxolotlBucketLabs/Customies",
+            "no-api": true
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "refaltor\\coppervanillamods\\": "src/"
+        }
+    },
+    "config": {
+        "allow-plugins": false,
+        "platform": {
+            "php": "8.4.0"
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "phpstan": "@php -d opcache.enable_cli=0 vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress",
+        "lint": "@php tools/lint.php"
+    }
+}

@@ -1,47 +1,78 @@
-# CopperCraft Plugin v1.0.0
+# CopperVanillaMods
 
-The **CopperCraft** plugin is a fantastic (hehe) addition to your PocketMine-MP server, introducing copper, complete with tools and armor. This plugin is designed for PocketMine-MP version 5.0.0.
-
-![CopperCraft Preview](imgs/craft_copper_pickaxe.png)
+CopperVanillaMods adds custom copper tools and armor to an Axolotl-PM server. The items use native Axolotl-PM `Tool` and `Armor` behavior, Customies item definitions, and a bundled resource pack.
 
 ## Features
 
-- Adds copper ore to your Minecraft world.
-- Allows players to mine copper and craft tools and armor.
-- Custom crafting recipes for copper tools and armor.
-- Enhances the gameplay experience with new possibilities.
+- Copper helmet, chestplate, leggings, and boots.
+- Copper axe, hoe, pickaxe, shovel, and sword.
+- Native durability, armor, mining, attack, enchantment, and block-breaking behavior.
+- Crafting recipes for every item, including the two vanilla armor recipes.
+- Resource-pack registration through ResourcePackManager.
+- Standalone PHAR builds through AxolotlBucketLabs DevTools.
+
+## Requirements
+
+| Component | Version or requirement |
+| --- | --- |
+| Axolotl-PM | API `5.0.0`, development target `5.51.3` |
+| PHP | `^8.4` |
+| Customies | AxolotlBucketLabs `main` branch with the `ItemDefinition` API |
+| DevTools | `4.1.3` or a compatible `v4` release channel |
+| PHP extensions | `zip` for resource-pack compilation and PHAR builds |
+
+The repository does not claim compatibility with upstream `pmmp/PocketMine-MP`. Axolotl-PM is the maintained server target.
 
 ## Installation
 
-1. Make sure you have **PocketMine-MP version 5.0.0 or higher** installed on your server.
-2. Download the latest version of **CopperCraft** from [here](https://github.com/Refaltor77/CopperVanillaMods/releases/download/1.0.0/CopperVanillaMods_v1.0.0.phar) or from [GitHub](https://github.com/Refaltor77/CopperVanillaMods).
-3. Place the downloaded `.phar` file into your PocketMine-MP server's plugins folder.
+1. Install the current Customies plugin into the server's `plugins/` directory.
+2. Install the DevTools PHAR as `plugins/DevTools.phar`.
+3. Clone this repository as `plugins/CopperVanillaMods`.
+4. Keep the included `virions/ResourcePackManager` source with the project, or install the same virion source in the server's shared `virions/` directory.
+5. Restart the server. DevTools must load ResourcePackManager before CopperVanillaMods.
 
-## Crafting Recipes
+For a folder-plugin installation, the expected layout is:
 
-Craft custom copper tools and armor using the following recipes:
+```text
+plugins/
+  Customies/
+  CopperVanillaMods/
+    plugin.yml
+    devtools.yml
+    resources/CopperVanillaMods/
+    src/
+    virions/ResourcePackManager/
+  DevTools.phar
+```
 
-- Copper Pickaxe: ![Copper Pickaxe Recipe](imgs/craft_copper_pickaxe.png)
-- Copper Shovel: ![Copper Shovel Recipe](imgs/craft_copper_shovel.png)
-- Copper Helmet: ![Copper Helmet Recipe](imgs/craft_copper_helmet.png)
-- Copper Chestplate: ![Copper Chestplate Recipe](imgs/craft_copper_chestplate.png)
-- Copper Leggings: ![Copper Leggings Recipe](imgs/craft_copper_leggings.png)
-- Copper Boots: ![Copper Boots Recipe](imgs/craft_copper_boots.png)
+## Development and builds
 
-## Usage
+Run these commands from the plugin directory when DevTools is installed on the server:
 
-Players can mine copper ore, smelt it into ingots, and use the ingots to craft copper tools and armor. Equip the copper gear and mine more efficiently or protect yourself with copper armor.
+```text
+/devtools status
+/devtools doctor CopperVanillaMods
+/devtools build CopperVanillaMods
+```
 
-## Contributors
+The generated PHAR is written to the server's `build/` directory. The build shades ResourcePackManager into the plugin artifact. It does not embed the external Customies plugin because Customies remains a required runtime dependency.
 
-- [Refaltor](https://github.com/Refaltor77) - Lead Developer
+Local quality checks use PHP 8.4 and PHPStan Level Max:
+
+```sh
+composer install --no-scripts --no-plugins
+composer phpstan
+composer lint
+```
+
+GitHub Actions checks the plugin build, resource-pack packaging, PHPStan Level Max, and the exact Axolotl-PM source revision selected by the workflow.
+
+## Compatibility notes
+
+The migration targets the current Customies registry API. Items are registered through `AxolotlBucketLabs\Customies\Registry\ItemRegistry` and `ItemDefinition`, not the removed `customiesdevs\customies\item\CustomiesItemFactory` API.
+
+Resource packs are compiled from `resources/CopperVanillaMods/` and unregistered when the plugin disables. The resource-pack UUID and content version remain the responsibility of the pack manifest.
 
 ## License
 
-This project is licensed under the [License Name](https://github.com/Refaltor77/CopperVanillaMods/blob/main/LICENSE).
-
-## Acknowledgments
-
-We appreciate the PocketMine-MP community for their support and contributions to this project.
-
----
+The upstream license file is preserved in the repository. License review is outside this compatibility migration.

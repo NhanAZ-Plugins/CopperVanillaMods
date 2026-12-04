@@ -1,0 +1,70 @@
+name: Build and validate plugin
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build CopperVanillaMods
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out plugin source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check out Customies source
+        uses: actions/checkout@v7
+        with:
+          repository: AxolotlBucketLabs/Customies
+          ref: ea3253e3bc47d662b92d0ce580636778a3a318c9
+          path: .devtools-customies
+          persist-credentials: false
+
+      - name: Check out Axolotl-PM source
+        uses: actions/checkout@v7
+        with:
+          repository: axolotl-pm/PocketMine-MP
+          ref: 5.51.3
+          path: .devtools-server
+          persist-credentials: false
+
+      - name: Check out Axolotl-PM PHP setup helper
+        uses: actions/checkout@v7
+        with:
+          repository: axolotl-pm/setup-php-action
+          ref: 1.0.0
+          path: .devtools-dependencies/setup-php-action
+          persist-credentials: false
+
+      - name: Set up PHP 8.4 for Axolotl-PM
+        shell: bash
+        env:
+          INPUT_PHP-VERSION: "8.4"
+          INPUT_PM-VERSION-MAJOR: "5"
+          INPUT_INSTALL-PATH: ./.php-bin
+        run: node "$GITHUB_WORKSPACE/.devtools-dependencies/setup-php-action/dist/index.js"
+
+      - name: Build and analyze plugin
+        id: build
+        uses: AxolotlBucketLabs/DevTools@v4
+        with:
+          project: .
+          virions: virions
+          output: build
+          phpstan: max
+          phpstan-server: .devtools-server
+          phpstan-paths: .devtools-customies/src
+
+      - name: Upload validated PHAR
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.build.outputs.plugin-name }}-${{ github.sha }}
+          path: ${{ steps.build.outputs.phar }}
+          if-no-files-found: error

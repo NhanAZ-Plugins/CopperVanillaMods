@@ -1,0 +1,4 @@
+# ResourcePackManager is shaded into the plugin PHAR by DevTools.
+virions:
+  - name: ResourcePackManager
+    version: ^2.1.0
